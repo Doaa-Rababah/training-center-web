@@ -1,0 +1,15 @@
+<h2>Courses</h2>
+
+<button (click)="logout()">Logout</button>
+
+@if (errorMessage) {
+  <p style="color: red">{{ errorMessage }}</p>
+}
+
+<ul>
+  @for (c of courses; track c.id) {
+    <li>{{ c.title }} - {{ c.trainerName }} - {{ c.price }}</li>
+  } @empty {
+    <li>No courses yet</li>
+  }
+</ul>
