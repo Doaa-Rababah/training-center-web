@@ -1,9 +1,30 @@
-<h2>Login</h2>
+<main class="login">
+  <section class="brand">
+    <p class="logo"><span class="bg-white rounded p-1 me-2">🎓</span>Training Center</p>
+    <h1>Courses and trainers, managed in one place.</h1>
+    <div class="timetable" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </section>
 
-<input type="email" [(ngModel)]="email" placeholder="Email" />
-<input type="password" [(ngModel)]="password" placeholder="Password" />
-<button type="button" (click)="onLogin()">Login</button>
+  <section class="panel">
+    <div class="form-box">
+      <h2>Welcome back</h2>
+      <p class="hint">Sign in to your account</p>
 
-@if (errorMessage) {
-  <p style="color: red">{{ errorMessage }}</p>
-}
+      <label for="email">Email</label>
+      <input id="email" type="email" class="form-control form-control-lg mb-3"
+             placeholder="name@example.com" (keyup.enter)="onLogin()" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" class="form-control form-control-lg mb-4"
+             placeholder="Enter your password" (keyup.enter)="onLogin()" />
+
+      <button type="button" class="btn btn-lg w-100 login-btn" (click)="onLogin()">Sign in</button>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger mt-3 mb-0">{{ errorMessage() }}</div>
+      }
+    </div>
+  </section>
+</main>

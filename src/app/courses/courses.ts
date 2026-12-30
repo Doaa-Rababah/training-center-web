@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CourseService } from './course';
 
 @Component({
   selector: 'app-courses',
@@ -7,15 +7,19 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './courses.css'
 })
 export class Courses implements OnInit {
-  private http = inject(HttpClient);
+  private courseService = inject(CourseService);
 
-  courses: any[] = [];
-  errorMessage = '';
+  courses = signal<any[]>([]);
+  errorMessage = signal('');
 
   ngOnInit() {
-    this.http.get<any[]>('http://localhost:5276/api/Courses').subscribe({
-      next: data => this.courses = data,
-      error: () => this.errorMessage = 'Failed to load courses'
+    this.loadCourses();
+  }
+
+  loadCourses() {
+    this.courseService.getAll().subscribe({
+      next: data => this.courses.set(data),
+      error: () => this.errorMessage.set('Failed to load courses')
     });
   }
 

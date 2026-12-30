@@ -1,0 +1,45 @@
+<nav class="navbar navbar-dark px-4 py-3" style="background: #14213d;">
+  <span class="navbar-brand fw-bold">🎓 Training Center</span>
+  <div class="d-flex align-items-center gap-4">
+    <a class="text-white-50 text-decoration-none" href="/courses">Courses</a>
+    <a class="text-white fw-bold text-decoration-none" href="/trainers">Trainers</a>
+    <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <h2 class="mb-1">Trainers</h2>
+  <p class="text-muted mb-4">Total trainers: {{ trainers().length }}</p>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  <div class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2">
+      <div class="col-md"><input #name class="form-control" placeholder="Full name" /></div>
+      <div class="col-md"><input #email type="email" class="form-control" placeholder="Email" /></div>
+      <div class="col-md"><input #specialty class="form-control" placeholder="Specialty" /></div>
+      <div class="col-md-auto">
+        <button class="btn btn-primary w-100" (click)="addTrainer(name, email, specialty)">Add Trainer</button>
+      </div>
+    </div>
+  </div>
+
+  <table class="table table-hover">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Specialty</th></tr>
+    </thead>
+    <tbody>
+      @for (t of trainers(); track t.id) {
+        <tr>
+          <td class="fw-bold"><span class="avatar me-2">{{ t.fullName?.charAt(0) }}</span>{{ t.fullName }}</td>
+          <td>{{ t.email }}</td>
+          <td>{{ t.specialty }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="3" class="text-center text-muted">No trainers yet</td></tr>
+      }
+    </tbody>
+  </table>
+</main>

@@ -1,1 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
+html body { background: #f4f6fa; color: #14213d; }
+h2 { font-weight: 800; }
+main p.text-muted {
+  display: inline-block; padding: 4px 14px; border-radius: 20px;
+  background: #e3f2ef; color: #0f766e !important; font-weight: 600;
+}
+
+.card { border-radius: 14px; }
+.card .form-control { padding: 10px 14px; border-radius: 8px; }
+.btn.btn-primary { background: #0f766e; border-color: #0f766e; font-weight: 600; padding: 10px 20px; }
+.btn.btn-primary:hover { background: #0b5f59; border-color: #0b5f59; }
+
+.table {
+  background: white; border-collapse: separate; border-spacing: 0;
+  border-radius: 14px; overflow: hidden;
+  box-shadow: 0 6px 24px rgba(20, 33, 61, 0.08);
+}
+.table thead th { background: #14213d; color: white; padding: 16px 20px; }
+.table tbody td { padding: 16px 20px; vertical-align: middle; }
+.avatar {
+  display: inline-grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; background: #0f766e; color: white; font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  nav.navbar {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 230px;
+    flex-direction: column; flex-wrap: nowrap;
+    align-items: stretch; justify-content: flex-start; gap: 32px;
+  }
+  nav.navbar > div { flex: 1; flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+  nav.navbar a { padding: 10px 14px; border-radius: 8px; }
+  nav.navbar a.fw-bold { background: #0f766e; }
+  nav.navbar button { margin-top: auto; }
+  main.container { width: auto; max-width: none; margin: 0 0 0 230px; padding: 40px 48px !important; }
+}
