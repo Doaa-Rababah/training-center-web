@@ -14,24 +14,60 @@
   @if (errorMessage()) {
     <div class="alert alert-danger">{{ errorMessage() }}</div>
   }
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+
+  <div class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2">
+      <div class="col-md-4"><input #title class="form-control" placeholder="Course title" /></div>
+      <div class="col-md-8"><input #description class="form-control" placeholder="Description" /></div>
+      <div class="col-md-3"><input #price type="number" class="form-control" placeholder="Price (JD)" /></div>
+      <div class="col-md-3"><input #seats type="number" class="form-control" placeholder="Max seats" /></div>
+      <div class="col-md-4">
+        <select #trainer class="form-select">
+          <option value="">Choose trainer</option>
+          @for (t of trainers(); track t.id) {
+            <option [value]="t.id">{{ t.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100"
+                (click)="addCourse(title, description, price, seats, trainer)">Add Course</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-md-8">
+      <input #searchBox class="form-control" placeholder="🔍 Search by course title"
+             (input)="search.set(searchBox.value)" />
+    </div>
+    <div class="col-md-4">
+      <select #filter class="form-select" (change)="trainerFilter.set(filter.value)">
+        <option value="">All trainers</option>
+        @for (t of trainers(); track t.id) {
+          <option [value]="t.fullName">{{ t.fullName }}</option>
+        }
+      </select>
+    </div>
+  </div>
 
   <table class="table table-hover">
     <thead>
       <tr><th>#</th><th>Title</th><th>Trainer</th><th>Price</th></tr>
     </thead>
     <tbody>
-      @for (c of courses(); track c.id) {
+      @for (c of filteredCourses(); track c.id) {
         <tr>
           <td class="text-muted">{{ $index + 1 }}</td>
           <td class="fw-bold">{{ c.title }}</td>
-          <td>
-            <span class="avatar me-2">{{ c.trainerName?.charAt(0) }}</span>
-            {{ c.trainerName }}
-          </td>
+          <td><span class="avatar me-2">{{ c.trainerName?.charAt(0) }}</span>{{ c.trainerName }}</td>
           <td class="price">{{ c.price }} JD</td>
         </tr>
       } @empty {
-        <tr><td colspan="4" class="text-center text-muted">No courses yet</td></tr>
+        <tr><td colspan="4" class="text-center text-muted">No courses found</td></tr>
       }
     </tbody>
   </table>
