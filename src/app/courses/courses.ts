@@ -10,11 +10,13 @@ import { CourseService } from './course';
 export class Courses implements OnInit {
   private courseService = inject(CourseService);
   private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:5276/api/Courses';
 
   courses = signal<any[]>([]);
   trainers = signal<any[]>([]);
   search = signal('');
   trainerFilter = signal('');
+  editingId = signal<number | null>(null);
   errorMessage = signal('');
   successMessage = signal('');
 
@@ -40,10 +42,27 @@ export class Courses implements OnInit {
     });
   }
 
-  addCourse(title: HTMLInputElement, description: HTMLInputElement, price: HTMLInputElement,
+  startEdit(c: any, title: HTMLInputElement, description: HTMLInputElement, price: HTMLInputElement,
             seats: HTMLInputElement, trainer: HTMLSelectElement) {
-    this.errorMessage.set('');
-    this.successMessage.set('');
+    this.clearMessages();
+    this.editingId.set(c.id);
+    title.value = c.title;
+    description.value = c.description ?? '';
+    price.value = c.price;
+    seats.value = c.maxSeats ?? '';
+    const match = this.trainers().find(t => t.fullName === c.trainerName);
+    trainer.value = match ? String(match.id) : '';
+    title.focus();
+  }
+
+  cancelEdit(form: HTMLFormElement) {
+    this.editingId.set(null);
+    form.reset();
+  }
+
+  saveCourse(form: HTMLFormElement, title: HTMLInputElement, description: HTMLInputElement,
+             price: HTMLInputElement, seats: HTMLInputElement, trainer: HTMLSelectElement) {
+    this.clearMessages();
 
     const course = {
       title: title.value.trim(),
@@ -62,21 +81,48 @@ export class Courses implements OnInit {
       return;
     }
 
-    this.http.post('http://localhost:5276/api/Courses', course).subscribe({
+    const id = this.editingId();
+    const request = id
+      ? this.http.put(`${this.apiUrl}/${id}`, course, { responseType: 'text' })
+      : this.http.post(this.apiUrl, course, { responseType: 'text' });
+
+    request.subscribe({
       next: () => {
-        title.value = description.value = price.value = seats.value = trainer.value = '';
-        this.successMessage.set('Course added successfully');
+        this.cancelEdit(form);
+        this.successMessage.set(id ? 'Course updated successfully' : 'Course added successfully');
         this.loadCourses();
       },
-      error: err => this.errorMessage.set(
-        err.status === 401 ? 'Please log in again' :
-        err.status === 403 ? 'Only an admin can add courses' :
-        `Failed to add course (${err.status})`)
+      error: err => this.showError(err)
+    });
+  }
+
+  deleteCourse(c: any) {
+    if (!confirm(`Delete "${c.title}"?`)) return;
+    this.clearMessages();
+
+    this.http.delete(`${this.apiUrl}/${c.id}`, { responseType: 'text' }).subscribe({
+      next: () => {
+        this.successMessage.set('Course deleted successfully');
+        this.loadCourses();
+      },
+      error: err => this.showError(err)
     });
   }
 
   logout() {
     localStorage.removeItem('token');
     window.location.href = '/login';
+  }
+
+  private clearMessages() {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+  }
+
+  private showError(err: any) {
+    this.errorMessage.set(
+      err.status === 401 ? 'Please log in again' :
+      err.status === 403 ? 'Only an admin can do this' :
+      `Something went wrong (${err.status})`);
   }
 }

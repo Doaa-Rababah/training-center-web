@@ -33,4 +33,15 @@ main p.text-muted {
   nav.navbar a.fw-bold { background: #0f766e; }
   nav.navbar button { margin-top: auto; }
   main.container { width: auto; max-width: none; margin: 0 0 0 230px; padding: 40px 48px !important; }
+
+  main.container .alert {
+  position: fixed; top: 20px; right: 20px; z-index: 1000;
+  min-width: 300px; box-shadow: 0 10px 30px rgba(20, 33, 61, 0.2);
+}
+main.container .alert-success { animation: toast 4s forwards; }
+
+@keyframes toast {
+  0%, 85% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
 }

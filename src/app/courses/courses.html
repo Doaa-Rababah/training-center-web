@@ -18,7 +18,7 @@
     <div class="alert alert-success">{{ successMessage() }}</div>
   }
 
-  <div class="card border-0 shadow-sm p-3 mb-4">
+  <form #form class="card border-0 shadow-sm p-3 mb-4">
     <div class="row g-2">
       <div class="col-md-4"><input #title class="form-control" placeholder="Course title" /></div>
       <div class="col-md-8"><input #description class="form-control" placeholder="Description" /></div>
@@ -33,11 +33,18 @@
         </select>
       </div>
       <div class="col-md-2">
-        <button class="btn btn-primary w-100"
-                (click)="addCourse(title, description, price, seats, trainer)">Add Course</button>
+        <button type="button" class="btn btn-primary w-100"
+                (click)="saveCourse(form, title, description, price, seats, trainer)">
+          {{ editingId() ? 'Save' : 'Add Course' }}
+        </button>
       </div>
+      @if (editingId()) {
+        <div class="col-12 text-end">
+          <button type="button" class="btn btn-link text-secondary p-0" (click)="cancelEdit(form)">Cancel editing</button>
+        </div>
+      }
     </div>
-  </div>
+  </form>
 
   <div class="row g-2 mb-3">
     <div class="col-md-8">
@@ -56,7 +63,7 @@
 
   <table class="table table-hover">
     <thead>
-      <tr><th>#</th><th>Title</th><th>Trainer</th><th>Price</th></tr>
+      <tr><th>#</th><th>Title</th><th>Trainer</th><th>Price</th><th>Actions</th></tr>
     </thead>
     <tbody>
       @for (c of filteredCourses(); track c.id) {
@@ -65,9 +72,14 @@
           <td class="fw-bold">{{ c.title }}</td>
           <td><span class="avatar me-2">{{ c.trainerName?.charAt(0) }}</span>{{ c.trainerName }}</td>
           <td class="price">{{ c.price }} JD</td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary me-2"
+                    (click)="startEdit(c, title, description, price, seats, trainer)">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteCourse(c)">🗑️ Delete</button>
+          </td>
         </tr>
       } @empty {
-        <tr><td colspan="4" class="text-center text-muted">No courses found</td></tr>
+        <tr><td colspan="5" class="text-center text-muted">No courses found</td></tr>
       }
     </tbody>
   </table>
