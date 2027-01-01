@@ -1,14 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Navbar } from '../navbar/navbar';
+import { TrainerService } from './trainer';
 
 @Component({
   selector: 'app-trainers',
+  imports: [Navbar],
   templateUrl: './trainers.html',
   styleUrl: './trainers.css'
 })
 export class Trainers implements OnInit {
-  private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5276/api/Trainers';
+  private trainerService = inject(TrainerService);
 
   trainers = signal<any[]>([]);
   errorMessage = signal('');
@@ -18,21 +19,21 @@ export class Trainers implements OnInit {
   }
 
   loadTrainers() {
-    this.http.get<any[]>(this.apiUrl).subscribe({
+    this.trainerService.getAll().subscribe({
       next: data => this.trainers.set(data),
       error: () => this.errorMessage.set('Failed to load trainers')
     });
   }
 
   addTrainer(name: HTMLInputElement, email: HTMLInputElement, specialty: HTMLInputElement) {
-    const trainer = { fullName: name.value, email: email.value, specialty: specialty.value };
+    const trainer = { fullName: name.value.trim(), email: email.value.trim(), specialty: specialty.value.trim() };
 
     if (!trainer.fullName || !trainer.email || !trainer.specialty) {
       this.errorMessage.set('Please fill in all fields');
       return;
     }
 
-    this.http.post(this.apiUrl, trainer).subscribe({
+    this.trainerService.create(trainer).subscribe({
       next: () => {
         this.errorMessage.set('');
         name.value = email.value = specialty.value = '';
@@ -40,10 +41,5 @@ export class Trainers implements OnInit {
       },
       error: () => this.errorMessage.set('Failed to add trainer')
     });
-  }
-
-  logout() {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
   }
 }

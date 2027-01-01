@@ -1,9 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CourseService } from './course';
+import { Navbar } from '../navbar/navbar';
 
 @Component({
   selector: 'app-courses',
+  imports: [Navbar],
   templateUrl: './courses.html',
   styleUrl: './courses.css'
 })
@@ -107,11 +109,6 @@ export class Courses implements OnInit {
       },
       error: err => this.showError(err)
     });
-  }
-
-  logout() {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
   }
 
   private clearMessages() {
