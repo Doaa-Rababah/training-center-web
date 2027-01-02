@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { CourseService } from './course';
+import { TrainerService } from '../trainers/trainer';
 import { Navbar } from '../navbar/navbar';
 
 @Component({
@@ -11,8 +11,7 @@ import { Navbar } from '../navbar/navbar';
 })
 export class Courses implements OnInit {
   private courseService = inject(CourseService);
-  private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5276/api/Courses';
+  private trainerService = inject(TrainerService);
 
   courses = signal<any[]>([]);
   trainers = signal<any[]>([]);
@@ -31,7 +30,7 @@ export class Courses implements OnInit {
 
   ngOnInit() {
     this.loadCourses();
-    this.http.get<any[]>('http://localhost:5276/api/Trainers').subscribe({
+    this.trainerService.getAll().subscribe({
       next: data => this.trainers.set(data),
       error: () => this.errorMessage.set('Failed to load trainers')
     });
@@ -85,8 +84,8 @@ export class Courses implements OnInit {
 
     const id = this.editingId();
     const request = id
-      ? this.http.put(`${this.apiUrl}/${id}`, course, { responseType: 'text' })
-      : this.http.post(this.apiUrl, course, { responseType: 'text' });
+      ? this.courseService.update(id, course)
+      : this.courseService.create(course);
 
     request.subscribe({
       next: () => {
@@ -102,7 +101,7 @@ export class Courses implements OnInit {
     if (!confirm(`Delete "${c.title}"?`)) return;
     this.clearMessages();
 
-    this.http.delete(`${this.apiUrl}/${c.id}`, { responseType: 'text' }).subscribe({
+    this.courseService.delete(c.id).subscribe({
       next: () => {
         this.successMessage.set('Course deleted successfully');
         this.loadCourses();
