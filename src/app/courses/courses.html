@@ -4,36 +4,45 @@
   <h2 class="mb-1">Courses</h2>
   <p class="text-muted mb-4">Total courses: {{ courses().length }}</p>
 
-  @if (errorMessage()) {
-    <div class="alert alert-danger">{{ errorMessage() }}</div>
-  }
-  @if (successMessage()) {
-    <div class="alert alert-success">{{ successMessage() }}</div>
-  }
+  @if (errorMessage()) { <div class="alert alert-danger">{{ errorMessage() }}</div> }
+  @if (successMessage()) { <div class="alert alert-success">{{ successMessage() }}</div> }
 
-  <form #form class="card border-0 shadow-sm p-3 mb-4">
+  <form [formGroup]="courseForm" (ngSubmit)="saveCourse()" class="card border-0 shadow-sm p-3 mb-4">
     <div class="row g-2">
-      <div class="col-md-4"><input #title class="form-control" placeholder="Course title" /></div>
-      <div class="col-md-8"><input #description class="form-control" placeholder="Description" /></div>
-      <div class="col-md-3"><input #price type="number" class="form-control" placeholder="Price (JD)" /></div>
-      <div class="col-md-3"><input #seats type="number" class="form-control" placeholder="Max seats" /></div>
       <div class="col-md-4">
-        <select #trainer class="form-select">
-          <option value="">Choose trainer</option>
-          @for (t of trainers(); track t.id) {
-            <option [value]="t.id">{{ t.fullName }}</option>
-          }
+        <input formControlName="title" class="form-control" placeholder="Course title"
+               [ngClass]="{ 'is-invalid': isInvalid('title') }" />
+        <div class="invalid-feedback">Title is required</div>
+      </div>
+      <div class="col-md-8">
+        <input formControlName="description" class="form-control" placeholder="Description"
+               [ngClass]="{ 'is-invalid': isInvalid('description') }" />
+        <div class="invalid-feedback">Description is required</div>
+      </div>
+      <div class="col-md-3">
+        <input formControlName="price" type="number" class="form-control" placeholder="Price (JD)"
+               [ngClass]="{ 'is-invalid': isInvalid('price') }" />
+        <div class="invalid-feedback">Enter a price above 0</div>
+      </div>
+      <div class="col-md-3">
+        <input formControlName="maxSeats" type="number" class="form-control" placeholder="Max seats"
+               [ngClass]="{ 'is-invalid': isInvalid('maxSeats') }" />
+        <div class="invalid-feedback">Enter a whole number, 1 or more</div>
+      </div>
+      <div class="col-md-4">
+        <select formControlName="trainerId" class="form-select"
+                [ngClass]="{ 'is-invalid': isInvalid('trainerId') }">
+          <option [ngValue]="null">Choose trainer</option>
+          @for (t of trainers(); track t.id) { <option [ngValue]="t.id">{{ t.fullName }}</option> }
         </select>
+        <div class="invalid-feedback">Choose a trainer</div>
       </div>
       <div class="col-md-2">
-        <button type="button" class="btn btn-primary w-100"
-                (click)="saveCourse(form, title, description, price, seats, trainer)">
-          {{ editingId() ? 'Save' : 'Add Course' }}
-        </button>
+        <button type="submit" class="btn btn-primary w-100">{{ editingId() ? 'Save' : 'Add Course' }}</button>
       </div>
       @if (editingId()) {
         <div class="col-12 text-end">
-          <button type="button" class="btn btn-link text-secondary p-0" (click)="cancelEdit(form)">Cancel editing</button>
+          <button type="button" class="btn btn-link text-secondary p-0" (click)="cancelEdit()">Cancel editing</button>
         </div>
       }
     </div>
@@ -47,9 +56,7 @@
     <div class="col-md-4">
       <select #filter class="form-select" (change)="trainerFilter.set(filter.value)">
         <option value="">All trainers</option>
-        @for (t of trainers(); track t.id) {
-          <option [value]="t.fullName">{{ t.fullName }}</option>
-        }
+        @for (t of trainers(); track t.id) { <option [value]="t.fullName">{{ t.fullName }}</option> }
       </select>
     </div>
   </div>
@@ -60,14 +67,13 @@
     </thead>
     <tbody>
       @for (c of filteredCourses(); track c.id) {
-        <tr>
+        <tr [ngClass]="{ 'table-warning': editingId() === c.id }">
           <td class="text-muted">{{ $index + 1 }}</td>
           <td class="fw-bold">{{ c.title }}</td>
           <td><span class="avatar me-2">{{ c.trainerName?.charAt(0) }}</span>{{ c.trainerName }}</td>
-          <td class="price">{{ c.price }} JD</td>
+          <td class="price">{{ c.price | number:'1.2-2' }} JD</td>
           <td class="text-nowrap">
-            <button type="button" class="btn btn-sm btn-outline-secondary me-2"
-                    (click)="startEdit(c, title, description, price, seats, trainer)">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary me-2" (click)="startEdit(c)">✏️ Edit</button>
             <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteCourse(c)">🗑️ Delete</button>
           </td>
         </tr>

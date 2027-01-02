@@ -1,17 +1,29 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DecimalPipe, NgClass } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CourseService } from './course';
 import { TrainerService } from '../trainers/trainer';
 import { Navbar } from '../navbar/navbar';
+import { notBlank } from '../validators';
 
 @Component({
   selector: 'app-courses',
-  imports: [Navbar],
+  imports: [Navbar, NgClass, DecimalPipe, ReactiveFormsModule],
   templateUrl: './courses.html',
   styleUrl: './courses.css'
 })
 export class Courses implements OnInit {
   private courseService = inject(CourseService);
   private trainerService = inject(TrainerService);
+  private fb = inject(FormBuilder);
+
+  courseForm = this.fb.nonNullable.group({
+    title: ['', notBlank],
+    description: ['', notBlank],
+    price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    maxSeats: [null as number | null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
+    trainerId: [null as number | null, Validators.required]
+  });
 
   courses = signal<any[]>([]);
   trainers = signal<any[]>([]);
@@ -43,45 +55,37 @@ export class Courses implements OnInit {
     });
   }
 
-  startEdit(c: any, title: HTMLInputElement, description: HTMLInputElement, price: HTMLInputElement,
-            seats: HTMLInputElement, trainer: HTMLSelectElement) {
+  isInvalid(name: string) {
+    const control = this.courseForm.get(name);
+    return !!control && control.invalid && control.touched;
+  }
+
+  startEdit(c: any) {
     this.clearMessages();
     this.editingId.set(c.id);
-    title.value = c.title;
-    description.value = c.description ?? '';
-    price.value = c.price;
-    seats.value = c.maxSeats ?? '';
-    const match = this.trainers().find(t => t.fullName === c.trainerName);
-    trainer.value = match ? String(match.id) : '';
-    title.focus();
+    const trainer = this.trainers().find(t => t.fullName === c.trainerName);
+    this.courseForm.setValue({
+      title: c.title,
+      description: c.description ?? '',
+      price: c.price,
+      maxSeats: c.maxSeats ?? null,
+      trainerId: trainer?.id ?? null
+    });
   }
 
-  cancelEdit(form: HTMLFormElement) {
+  cancelEdit() {
     this.editingId.set(null);
-    form.reset();
+    this.courseForm.reset();
   }
 
-  saveCourse(form: HTMLFormElement, title: HTMLInputElement, description: HTMLInputElement,
-             price: HTMLInputElement, seats: HTMLInputElement, trainer: HTMLSelectElement) {
+  saveCourse() {
     this.clearMessages();
-
-    const course = {
-      title: title.value.trim(),
-      description: description.value.trim(),
-      price: Number(price.value),
-      maxSeats: Number(seats.value),
-      trainerId: Number(trainer.value)
-    };
-
-    if (!course.title || !course.description || !course.trainerId) {
-      this.errorMessage.set('Please fill in all fields');
-      return;
-    }
-    if (course.price <= 0 || !Number.isInteger(course.maxSeats) || course.maxSeats < 1) {
-      this.errorMessage.set('Enter a valid price and number of seats');
+    if (this.courseForm.invalid) {
+      this.courseForm.markAllAsTouched();
       return;
     }
 
+    const course = this.courseForm.getRawValue();
     const id = this.editingId();
     const request = id
       ? this.courseService.update(id, course)
@@ -89,7 +93,7 @@ export class Courses implements OnInit {
 
     request.subscribe({
       next: () => {
-        this.cancelEdit(form);
+        this.cancelEdit();
         this.successMessage.set(id ? 'Course updated successfully' : 'Course added successfully');
         this.loadCourses();
       },
@@ -100,7 +104,6 @@ export class Courses implements OnInit {
   deleteCourse(c: any) {
     if (!confirm(`Delete "${c.title}"?`)) return;
     this.clearMessages();
-
     this.courseService.delete(c.id).subscribe({
       next: () => {
         this.successMessage.set('Course deleted successfully');

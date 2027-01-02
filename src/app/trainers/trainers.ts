@@ -1,15 +1,25 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Navbar } from '../navbar/navbar';
 import { TrainerService } from './trainer';
+import { notBlank } from '../validators';
 
 @Component({
   selector: 'app-trainers',
-  imports: [Navbar],
+  imports: [Navbar, NgClass, ReactiveFormsModule],
   templateUrl: './trainers.html',
   styleUrl: './trainers.css'
 })
 export class Trainers implements OnInit {
   private trainerService = inject(TrainerService);
+  private fb = inject(FormBuilder);
+
+  trainerForm = this.fb.nonNullable.group({
+    fullName: ['', notBlank],
+    email: ['', [Validators.required, Validators.email]],
+    specialty: ['', notBlank]
+  });
 
   trainers = signal<any[]>([]);
   errorMessage = signal('');
@@ -25,18 +35,20 @@ export class Trainers implements OnInit {
     });
   }
 
-  addTrainer(name: HTMLInputElement, email: HTMLInputElement, specialty: HTMLInputElement) {
-    const trainer = { fullName: name.value.trim(), email: email.value.trim(), specialty: specialty.value.trim() };
+  isInvalid(name: string) {
+    const control = this.trainerForm.get(name);
+    return !!control && control.invalid && control.touched;
+  }
 
-    if (!trainer.fullName || !trainer.email || !trainer.specialty) {
-      this.errorMessage.set('Please fill in all fields');
+  addTrainer() {
+    if (this.trainerForm.invalid) {
+      this.trainerForm.markAllAsTouched();
       return;
     }
-
-    this.trainerService.create(trainer).subscribe({
+    this.trainerService.create(this.trainerForm.getRawValue()).subscribe({
       next: () => {
         this.errorMessage.set('');
-        name.value = email.value = specialty.value = '';
+        this.trainerForm.reset();
         this.loadTrainers();
       },
       error: () => this.errorMessage.set('Failed to add trainer')
